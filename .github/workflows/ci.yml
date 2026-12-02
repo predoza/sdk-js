@@ -27,3 +27,5 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node dist/cli.js --version
+      - name: Every export exists
+        run: node -e "const e=require('./package.json').exports;const fs=require('fs');const files=JSON.stringify(e).match(/\.\/[^\"]+\.[a-z.]+/g);const missing=files.filter(f=>!fs.existsSync(f));if(missing.length){console.error(missing);process.exit(1)}"

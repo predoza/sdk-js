@@ -9,11 +9,28 @@ export interface EmbedSnippetOptions {
   scriptUrl?: string;
 }
 
-export interface GameOptions {
+export interface EmbedOptions {
   lang?: string | null;
   title?: string | null;
   theme?: 'light' | 'dark' | 'auto' | null;
   className?: string | null;
+}
+
+export type GameOptions = EmbedOptions;
+
+export type HubOptions = EmbedOptions;
+
+export function embedAttributes(kind: 'game' | 'hub', id: string, options: EmbedOptions = {}): Record<string, string> {
+  const values: Record<string, string | null | undefined> = {
+    class: options.className,
+    [`data-predoza-${kind}`]: id,
+    'data-lang': options.lang,
+    'data-title': options.title,
+    'data-theme': options.theme,
+  };
+  return Object.fromEntries(
+    Object.entries(values).filter((entry): entry is [string, string] => entry[1] !== null && entry[1] !== undefined && entry[1] !== ''),
+  );
 }
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '"': '&quot;', "'": '&#039;', '<': '&lt;', '>': '&gt;' };
@@ -43,22 +60,19 @@ export class EmbedSnippet {
   }
 
   render(game: string, options: GameOptions = {}): string {
-    let html = this.element(game, options);
-    if (!this.scriptPrinted) {
-      this.scriptPrinted = true;
-      html += `\n${this.script()}`;
-    }
-    return html;
+    return this.withScript(this.element(game, options));
+  }
+
+  renderHub(hub: string, options: HubOptions = {}): string {
+    return this.withScript(this.hubElement(hub, options));
   }
 
   element(game: string, options: GameOptions = {}): string {
-    return `<div${attributes({
-      class: options.className,
-      'data-predoza-game': game,
-      'data-lang': options.lang,
-      'data-title': options.title,
-      'data-theme': options.theme,
-    })}></div>`;
+    return `<div${attributes(embedAttributes('game', game, options))}></div>`;
+  }
+
+  hubElement(hub: string, options: HubOptions = {}): string {
+    return `<div${attributes(embedAttributes('hub', hub, options))}></div>`;
   }
 
   script(): string {
@@ -68,6 +82,14 @@ export class EmbedSnippet {
       'data-login-url': this.loginUrl,
       'data-register-url': this.registerUrl,
     })}></script>`;
+  }
+
+  private withScript(html: string): string {
+    if (this.scriptPrinted) {
+      return html;
+    }
+    this.scriptPrinted = true;
+    return `${html}\n${this.script()}`;
   }
 
   scriptAttributes(): Record<string, string> {

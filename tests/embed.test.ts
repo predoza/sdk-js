@@ -38,3 +38,23 @@ describe('EmbedSnippet', () => {
     });
   });
 });
+
+describe('EmbedSnippet hubs', () => {
+  it('renders a hub with the same script and sign-in attributes, once per page', () => {
+    const snippet = new EmbedSnippet({ loginUrl: '/login', registerUrl: '/register' });
+
+    const hub = snippet.renderHub('hb_K3v9QwLm', { lang: 'pl', theme: 'dark' });
+    const game = snippet.render('sf_another1');
+
+    expect(hub).toBe(
+      '<div data-predoza-hub="hb_K3v9QwLm" data-lang="pl" data-theme="dark"></div>\n<script async src="https://play.predoza.com/embed/v1.js" data-auth-url="/predoza/handoff" data-login-url="/login" data-register-url="/register"></script>',
+    );
+    expect(game).toBe('<div data-predoza-game="sf_another1"></div>');
+  });
+
+  it('gives the hub element classes and escapes values', () => {
+    expect(new EmbedSnippet().hubElement('hb_x', { className: 'hub', title: '<Games>' })).toBe(
+      '<div class="hub" data-predoza-hub="hb_x" data-title="&lt;Games&gt;"></div>',
+    );
+  });
+});

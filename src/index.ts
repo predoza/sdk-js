@@ -3,7 +3,7 @@ export { systemClock, type Clock } from './clock.js';
 export { Doctor, type DoctorRunOptions } from './doctor/doctor.js';
 export { DoctorReport, type CheckResult, type CheckStatus } from './doctor/report.js';
 export { FetchTransport, HttpResponse, TransportError, type FetchTransportOptions, type HttpTransport } from './doctor/transport.js';
-export { EmbedSnippet, SCRIPT_URL, type EmbedSnippetOptions, type GameOptions } from './embed.js';
+export { EmbedSnippet, SCRIPT_URL, type EmbedOptions, type EmbedSnippetOptions, type GameOptions, type HubOptions } from './embed.js';
 export {
   DEFAULT_HANDOFF_PATH,
   EndpointResult,

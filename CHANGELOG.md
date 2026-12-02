@@ -10,6 +10,8 @@ First release.
   `Sec-Fetch-Site`, a JSON body with `challenge` and `game`, `204` for guests, `Cache-Control: no-store` on every answer.
 - Adapters: `predoza/express` (also plain `node:http`), `predoza/next` (App Router route handlers) and `predoza/fetch`
   (any Fetch API runtime).
-- `EmbedSnippet` for the game's element and embed.js.
+- `EmbedSnippet` for embed.js and the element of a game (`render()`, `element()`) or a hub (`renderHub()`,
+  `hubElement()`).
+- `predoza/react`: `PredozaProvider`, `PredozaGame` and `PredozaHub` client components for React 18 and later.
 - `npx predoza doctor`: site key, page origin, Predoza's setup check, clock, and the handoff route.
 - `predoza/testing`: `TestKeys`, `FakeFrame` and `TicketOpener` for your own tests.

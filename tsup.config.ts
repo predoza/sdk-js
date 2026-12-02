@@ -13,9 +13,15 @@ export default defineConfig([
     dts: true,
     splitting: true,
     sourcemap: false,
-    clean: true,
     target: 'node20',
     treeshake: true,
+  },
+  {
+    entry: { react: 'src/react.ts' },
+    format: ['esm', 'cjs'],
+    dts: true,
+    banner: { js: "'use client';" },
+    target: 'node20',
   },
   {
     entry: { cli: 'src/bin.ts' },

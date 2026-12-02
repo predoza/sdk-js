@@ -268,34 +268,70 @@ const snippet = new EmbedSnippet({ handoffUrl: '/predoza/handoff', loginUrl: '/l
 const html = snippet.render('sf_CDSofyqv', { lang: 'pl' });
 ```
 
-Use one `EmbedSnippet` per page render: it adds the game's script once, however many games the page shows.
+Use one `EmbedSnippet` per page render: it adds the game's script once, however many games and hubs the page shows.
 
-| `render()` option | Description |
+| Option | Description |
 |---|---|
 | `lang` | Your page's language. The game uses it and hides its own language switcher. |
-| `title` | The game frame's title, for screen readers. |
+| `title` | The frame's title, for screen readers. |
 | `theme` | `light`, `dark` or `auto`. |
-| `className` | Classes for the game's element. |
+| `className` | Classes for the element. |
 
-`handoffUrl` defaults to `/predoza/handoff`. `loginUrl` and `registerUrl` are where the game's "Log in" and "Create an
-account" buttons send the member; without them the game uses the pages set on your Auto sign-in page.
+`handoffUrl` defaults to `/predoza/handoff`; pass `null` for a page without auto sign-in. `loginUrl` and `registerUrl`
+are where the game's "Log in" and "Create an account" buttons send the member; without them the game uses the pages
+set on your Auto sign-in page.
 
-In React (e.g. a Next.js page), render the element and the script yourself:
+`element()` and `script()` give the two parts separately.
+
+### A hub
+
+A hub shows all the games you put in it, in one frame. Embed it with its id from the client panel (`hb_…`), with the
+same options:
+
+```js
+const html = snippet.renderHub('hb_K3v9QwLm', { lang: 'pl' });
+```
+
+`hubElement()` gives the element alone. Members sign in to the hub and every game opened from it through the same
+handoff route.
+
+### React
+
+`predoza/react` has client components for React 18 and later (Next.js App Router included):
 
 ```tsx
-import { EmbedSnippet } from 'predoza';
+import { PredozaGame, PredozaHub, PredozaProvider } from 'predoza/react';
 
-const script = new EmbedSnippet({ loginUrl: '/login', registerUrl: '/register' }).scriptAttributes();
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <PredozaProvider loginUrl="/login" registerUrl="/register">
+          {children}
+        </PredozaProvider>
+      </body>
+    </html>
+  );
+}
 
-export function PredozaGame({ game, lang }: { game: string; lang?: string }) {
+export function GamesPage() {
   return (
     <>
-      <div data-predoza-game={game} data-lang={lang} />
-      <script async {...script} />
+      <PredozaGame game="sf_CDSofyqv" lang="pl" />
+      <PredozaHub hub="hb_K3v9QwLm" theme="dark" className="mt-8" />
     </>
   );
 }
 ```
+
+- `PredozaProvider` turns auto sign-in on for every game and hub inside it. It takes `handoffUrl` (default
+  `/predoza/handoff`), `loginUrl`, `registerUrl` and `scriptUrl`. Outside a provider, games play without auto sign-in.
+- `PredozaGame` and `PredozaHub` take `lang`, `title`, `theme` and `className`. They load embed.js once per page
+  with the provider's settings and mount their frame, also after client-side navigation. A new `game`, `hub`, `lang`,
+  `title` or `theme` mounts a new frame.
+- Don't also add embed.js's `<script>` tag to the page yourself: the script reads its settings once, from the first
+  copy that loads.
+- They render on the server as an empty element; the frame appears once the page is hydrated.
 
 ## Check your setup
 
@@ -372,6 +408,7 @@ game sends (`headers()` and `body()` for other frameworks).
 - Node.js 20 or later. The cryptography uses the Web Crypto API (Ed25519, X25519, SHA-256) plus
   [`@noble/ciphers`](https://github.com/paulmillr/noble-ciphers) and [`@noble/hashes`](https://github.com/paulmillr/noble-hashes)
   for the parts of libsodium's sealed box Web Crypto lacks (XSalsa20-Poly1305 and BLAKE2b).
+- `predoza/react` needs React 18 or later (an optional peer dependency).
 - The core and `predoza/fetch` use no Node.js APIs, so they also run on runtimes with Web Crypto Ed25519 and X25519.
 
 ## Development
