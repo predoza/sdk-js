@@ -422,6 +422,11 @@ npm run build
 
 `bin/sync-vectors ../predoza` copies the test vectors from a checkout of Predoza.
 
+## Releasing
+
+Set `version` in `package.json`, add the CHANGELOG entry, then push a tag with the same version (`git tag v1.2.3 &&
+git push origin v1.2.3`). The Release workflow publishes it to npm with provenance through trusted publishing.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

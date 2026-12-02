@@ -1,0 +1,30 @@
+name: Release
+
+# A tag vX.Y.Z publishes that version of the package to npm through trusted publishing (no token):
+# npmjs.com, package predoza, Settings, Trusted publisher: GitHub Actions, predoza/sdk-js, release.yml, environment npm.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm install -g npm@latest
+      - name: Tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm publish --access public
