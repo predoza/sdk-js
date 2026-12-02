@@ -3,7 +3,7 @@ import { EmbedSnippet, embedAttributes, type EmbedOptions, type EmbedSnippetOpti
 
 declare global {
   interface Window {
-    Predoza?: { mount(element: HTMLElement): void };
+    Predoza?: { mount(element: HTMLElement): void; unmount?(element: HTMLElement): void };
   }
 }
 
@@ -53,9 +53,15 @@ function Frame({ kind, id, options }: { kind: 'game' | 'hub'; id: string; option
   const scriptOptions = useContext(ScriptOptions);
   useEffect(() => {
     loadEmbedScript(scriptOptions);
-    if (element.current !== null) {
-      window.Predoza?.mount(element.current);
+    const mounted = element.current;
+    if (mounted !== null) {
+      window.Predoza?.mount(mounted);
     }
+    return () => {
+      if (mounted !== null) {
+        window.Predoza?.unmount?.(mounted);
+      }
+    };
   }, []);
   const { class: className, ...data } = embedAttributes(kind, id, options);
   return createElement('div', { ref: element, className, ...data });

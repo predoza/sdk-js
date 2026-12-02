@@ -12,6 +12,6 @@ First release.
   (any Fetch API runtime).
 - `EmbedSnippet` for embed.js and the element of a game (`render()`, `element()`) or a hub (`renderHub()`,
   `hubElement()`).
-- `predoza/react`: `PredozaProvider`, `PredozaGame` and `PredozaHub` client components for React 18 and later.
+- `predoza/react`: `PredozaProvider`, `PredozaGame` and `PredozaHub` client components for React 18 and later. An element React removes is handed to `Predoza.unmount()`, so embed.js keeps no removed frames.
 - `npx predoza doctor`: site key, page origin, Predoza's setup check, clock, and the handoff route.
 - `predoza/testing`: `TestKeys`, `FakeFrame` and `TicketOpener` for your own tests.

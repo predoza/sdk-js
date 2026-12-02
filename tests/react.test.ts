@@ -62,6 +62,18 @@ describe('predoza/react', () => {
     expect(second!.getAttribute('data-predoza-game')).toBe('sf_two');
   });
 
+  it('tells embed.js to forget an element React removes', () => {
+    const unmount = vi.fn();
+    window.Predoza = { mount: vi.fn(), unmount };
+
+    const view = render(createElement(PredozaGame, { game: 'sf_one' }));
+    const element = view.container.firstElementChild;
+    view.unmount();
+
+    expect(unmount).toHaveBeenCalledTimes(1);
+    expect(unmount.mock.calls[0]![0]).toBe(element);
+  });
+
   it('keeps the frame embed.js put into the element across re-renders', () => {
     const mount = vi.fn((element: HTMLElement) => element.replaceChildren(document.createElement('iframe')));
     window.Predoza = { mount };
